@@ -37,7 +37,7 @@ header img{width:210px;height:auto;display:block}
 .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 main{padding-block:30px 60px;display:grid;gap:22px}
 .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
-.cifras{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;background:var(--azul);color:#fff;border-radius:16px;overflow:hidden}
+.cifras{display:grid;grid-template-columns:2fr repeat(4,1fr);background:var(--azul);color:#fff;border-radius:16px;overflow:hidden}
 .cifras div{padding:20px 24px}.cifras div+div{border-left:1px solid #2f5b8f}
 .cifras b{display:block;font:700 clamp(28px,3.6vw,42px)/1.15 Sora,Figtree,sans-serif}
 .cupo{height:8px;border-radius:4px;background:#2f5b8f;margin-top:12px;overflow:hidden}.cupo i{display:block;height:100%;background:var(--cielo)}
@@ -55,14 +55,17 @@ main{padding-block:30px 60px;display:grid;gap:22px}
 .eje{display:flex;justify-content:space-between;color:var(--suave);font-size:14px;margin-top:6px}
 #lee{min-height:24px;margin-top:8px}
 .rev{margin:0;padding:0;list-style:none}.rev li{padding:12px 0;border-top:1px solid var(--linea)}.rev li:first-child{border:0;padding-top:0}
-.filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:end}
+.filtros{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) auto auto;gap:10px;align-items:end}
 .tabla{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:top;overflow-wrap:anywhere}
 th{padding:0}th button{border:0;background:none;padding:0 12px;color:inherit;width:100%;text-align:left;white-space:nowrap}
 td:last-child{white-space:nowrap}
+dialog{border:0;border-radius:16px;padding:clamp(18px,3vw,30px);width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 32px);color:var(--ink)}dialog::backdrop{background:#061a33b3}
+#cerrar{flex:none}td .l{min-height:0;text-align:left}
+dialog .cab{align-items:start;flex-wrap:nowrap}#f-c h3{margin:26px 0 4px;font-size:18px;color:var(--azul)}#f-c dl{margin:0}#f-c dt{color:var(--suave);margin-top:12px}#f-c dd{margin:0;overflow-wrap:anywhere}
 .pag{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-@media(max-width:900px){.dos{grid-template-columns:minmax(0,1fr)}.cifras{grid-template-columns:repeat(3,minmax(0,1fr))}.cifras div:first-child{grid-column:1/-1}.cifras div:nth-child(2){border-left:0}.cifras div:nth-child(n+2){border-top:1px solid #2f5b8f}.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.dos{grid-template-columns:minmax(0,1fr)}.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}.cifras div:first-child{grid-column:1/-1}.cifras div:nth-child(2n){border-left:0}.cifras div:nth-child(n+2){border-top:1px solid #2f5b8f}.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.cifras div{padding:16px}.barra{grid-template-columns:minmax(0,1fr);gap:2px;min-height:52px}
 .filtros label{grid-column:1/-1}thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--linea)}td{display:grid;grid-template-columns:6.5em minmax(0,1fr);border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--suave)}td:last-child{white-space:normal}}
 </style>
@@ -97,12 +100,15 @@ td:last-child{white-space:nowrap}
 <div class="filtros">
 <label>Buscar<input id="buscar" type="search" placeholder="Nombre, correo o institución"></label>
 <label>Institución<select id="filtro"></select></label>
+<label>Estado<select id="tipo"><option value="">Todos</option><option value="p">Postulación completa</option><option value="r">Sin postular</option></select></label>
 <button class="p" id="csv">Descargar CSV</button><button class="p" id="pdf">Descargar PDF</button></div>
 <p class="nota" id="cuenta" role="status" style="margin-block:12px"></p>
 <div class="tabla"><table><thead><tr id="cab"></tr></thead><tbody id="filas"></tbody></table></div>
 <div class="pag" id="pag" style="margin-top:14px"><button id="ant">Anterior</button><span id="n-pag"></span><button id="sig">Siguiente</button></div>
 </section>
 </div></main></div>
+
+<dialog id="ficha" aria-labelledby="f-t"><div class="cab"><h2 id="f-t"></h2><button id="cerrar">Cerrar</button></div><p class="nota" id="f-p"></p><div id="f-c"></div></dialog>
 
 <script>
 {
@@ -111,7 +117,13 @@ const PROYECTO = "talenttech-d06f0";
 const CLAVE_API = "AIzaSyDApUtjcUjONY4FFVKAB8aEL7C0CWHSzLo";
 const CUPO = 500;
 const AUTH = "https://identitytoolkit.googleapis.com/v1/accounts:";
-const DATOS = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/registros`;
+const DATOS = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/`;
+const SECCIONES = ["Información personal", "Perfil académico y mérito", "Aptitud tecnológica y potencial de aprendizaje", "Desarrollo profesional y empleabilidad", "Motivación y compromiso", "Potencial de certificación internacional", "Aplicación práctica e impacto", "Vinculación con el ecosistema tecnológico estadounidense", "Declaración y compromiso"];
+// Cada pregunta: campo guardado, texto y sección (desde 0).
+const PREGUNTAS = [["nombre", "1.1 Nombres completos", 0], ["apellido", "1.2 Apellidos completos", 0], ["identificacion", "1.3 Número de identificación", 0], ["nacimiento", "1.4 Fecha de nacimiento", 0], ["email", "1.5 Correo electrónico", 0], ["telefono", "1.6 Número de teléfono / WhatsApp", 0], ["ciudad", "1.7 Ciudad de residencia", 0], ["provincia", "Provincia de residencia", 0], ["institucion", "1.8 Institución educativa, universidad u organización a la que pertenece", 0], ["trabaja", "1.9 ¿Actualmente se encuentra trabajando?", 0], ["perfil", "1.10 Perfil actual", 0], ["s2_1", "2.1 ¿Cuál es su nivel de formación académica?", 1], ["s2_2", "2.2 ¿Cuál es su área de formación académica?", 1], ["s2_3", "2.3 ¿Cuál es su promedio académico actual o de su último nivel de estudios?", 1], ["s2_4", "2.4 ¿Ha recibido reconocimientos académicos, becas, premios o distinciones por su desempeño?", 1], ["s2_4_d", "2.4 Detalle: ¿Cuáles?", 1], ["s2_5", "2.5 Describa hasta tres logros académicos o profesionales relevantes", 1], ["s2_6", "2.6 ¿Cuenta con conocimientos previos en alguna de estas áreas?", 1], ["s3_1", "3.1 ¿Cuál es su nivel de conocimientos tecnológicos?", 2], ["s3_2", "3.2 ¿Qué herramientas, lenguajes de programación o plataformas tecnológicas ha utilizado?", 2], ["s3_3", "3.3 ¿Ha participado anteriormente en cursos, capacitaciones o proyectos tecnológicos?", 2], ["s3_3_d", "3.3 Detalle: ¿En cuáles?", 2], ["s3_4", "3.4 Describa una situación en la que haya tenido que aprender una nueva herramienta o tecnología para resolver un problema. ¿Cómo lo hizo y cuál fue el resultado?", 2], ["s3_5", "3.5 ¿Cómo calificaría su capacidad para resolver problemas de manera autónoma?", 2], ["s3_6", "3.6 ¿Qué hace cuando se enfrenta a un problema tecnológico que no sabe resolver?", 2], ["s3_7", "3.7 ¿Qué tan dispuesto está a aprender tecnologías que actualmente desconoce?", 2], ["s4_1", "4.1 ¿Cuál es su principal objetivo profesional para los próximos tres años?", 3], ["s4_2", "4.2 ¿En qué área tecnológica le gustaría especializarse?", 3], ["s4_3", "4.3 ¿Qué tipo de oportunidad profesional espera alcanzar al completar el programa?", 3], ["s4_4", "4.4 ¿Cómo considera que las competencias que adquirirá en este programa contribuirán a su empleabilidad?", 3], ["s4_5", "4.5 ¿Ha identificado oportunidades laborales en las que podría aplicar las competencias que espera desarrollar?", 3], ["s5_1", "5.1 ¿Por qué desea participar en este programa de formación tecnológica?", 4], ["s5_2", "5.2 ¿Qué lo diferencia de otros postulantes y por qué considera que debería ser seleccionado?", 4], ["s5_3", "5.3 ¿Cuántas horas semanales puede dedicar al programa?", 4], ["s5_4", "5.4 ¿Tiene disponibilidad para participar en actividades virtuales, evaluaciones, tutorías y sesiones de seguimiento?", 4], ["s5_5", "5.5 ¿Está dispuesto a completar todas las etapas de formación y evaluación establecidas por el programa?", 4], ["s5_6", "5.6 Describa una experiencia en la que haya demostrado perseverancia y compromiso para alcanzar un objetivo académico o profesional", 4], ["s6_1", "6.1 ¿Ha obtenido anteriormente certificaciones tecnológicas internacionales?", 5], ["s6_1_d", "6.1 Detalle: ¿Cuáles?", 5], ["s6_2", "6.2 ¿Conoce la importancia de las certificaciones profesionales emitidas por organizaciones tecnológicas estadounidenses?", 5], ["s6_3", "6.3 ¿Está dispuesto a prepararse y rendir evaluaciones internacionales para obtener una certificación?", 5], ["s6_4", "6.4 ¿Qué tan comprometido está con la obtención de al menos una certificación al finalizar el programa?", 5], ["s6_5", "6.5 ¿Ha rendido anteriormente exámenes de certificación en inglés?", 5], ["s6_6", "6.6 ¿Cuál es su nivel de inglés?", 5], ["s7_1", "7.1 ¿Cómo aplicaría los conocimientos adquiridos en su entorno laboral, académico o profesional?", 6], ["s7_2", "7.2 Describa un problema de su comunidad, institución o sector productivo que podría resolverse mediante tecnología", 6], ["s7_3", "7.3 ¿Tiene alguna idea de proyecto tecnológico o emprendimiento que le gustaría desarrollar?", 6], ["s7_3_d", "7.3 Detalle: ¿Cuál es su idea?", 6], ["s7_4", "7.4 ¿Estaría dispuesto a compartir los conocimientos adquiridos con otros estudiantes o profesionales?", 6], ["s7_4_d", "7.4 Detalle: ¿Con quién y cómo lo haría?", 6], ["s7_5", "7.5 ¿Cómo considera que su participación podría contribuir al fortalecimiento del ecosistema tecnológico ecuatoriano?", 6], ["s8_1", "8.1 ¿Qué interés tiene en conocer las tecnologías y metodologías desarrolladas por empresas y organizaciones estadounidenses?", 7], ["s8_2", "8.2 ¿Conoce alguna empresa, plataforma u organización tecnológica de Estados Unidos cuyas soluciones le gustaría aprender a utilizar?", 7], ["s8_2_d", "8.2 Detalle: ¿Cuál y para qué la usaría?", 7], ["s8_3", "8.3 ¿Qué importancia considera que tienen las certificaciones estadounidenses para competir en el mercado laboral internacional?", 7], ["s8_4", "8.4 ¿Cómo aplicaría los conocimientos adquiridos para contribuir al desarrollo tecnológico de Ecuador?", 7]];
+// Puntos automáticos del formulario, según la propuesta de selección (hasta 20).
+const HORAS = {"Menos de 5 horas": 0, "Entre 5 y 10 horas": 3, "Entre 10 y 15 horas": 4, "Entre 15 y 20 horas": 5, "Más de 20 horas": 5};
+const puntos = d => { const v = parseFloat((d.s2_3 || "").replace(",", ".")); return [v >= 9.5 ? 10 : v >= 9 ? 8 : v >= 8 ? 6 : v >= 7 ? 3 : 0, HORAS[d.s5_3] || 0, d.s6_1 === "Sí" ? 5 : 0]; };
 const POR_PAGINA = 50, ZONA = "America/Guayaquil";
 
 const $ = id => document.getElementById(id);
@@ -128,7 +140,8 @@ let token = "", usuario = "", todos = [], grupos = [], vista = [], pagina = 0, o
 
 const salir = aviso => {
   token = ""; todos = []; grupos = []; vista = [];
-  ["cifras","inst","dias","rev","filas","filtro"].forEach(i => $(i).innerHTML = "");
+  $("ficha").close();
+  ["cifras","inst","dias","rev","filas","filtro","f-t","f-p","f-c"].forEach(i => $(i).innerHTML = "");
   $("panel").hidden = true; $("entrar").hidden = false; $("clave").value = ""; $("e-entrar").textContent = aviso || "";
 };
 const auth = async (accion, cuerpo) => {
@@ -137,19 +150,26 @@ const auth = async (accion, cuerpo) => {
   if (!r.ok) throw new Error(j.error && j.error.message || "AUTH");
   return j;
 };
-const leer = async () => {
+const leerTodo = async nombre => {
   const lista = []; let sig = "";
   do {
-    const r = await fetch(`${DATOS}?pageSize=300${sig && "&pageToken=" + encodeURIComponent(sig)}`, {headers: {Authorization: "Bearer " + token}});
+    const r = await fetch(`${DATOS}${nombre}?pageSize=300${sig && "&pageToken=" + encodeURIComponent(sig)}`, {headers: {Authorization: "Bearer " + token}});
     if (!r.ok) throw new Error("DATOS " + r.status);
     const j = await r.json();
-    for (const d of j.documents || []) {
-      const t = k => (d.fields[k] && d.fields[k].stringValue || "").replace(/\s+/g, " ").trim();
-      lista.push({nombre: t("nombre"), apellido: t("apellido"), email: t("email"), institucion: t("institucion"), fecha: new Date(d.fields.fecha ? d.fields.fecha.timestampValue : d.createTime)});
+    for (const x of j.documents || []) {
+      const d = {};
+      for (const [k, v] of Object.entries({...x.fields, ...(x.fields.respuestas ? x.fields.respuestas.mapValue.fields : {})})) if (v.stringValue !== undefined) d[k] = v.stringValue.replace(/\s+/g, " ").trim();
+      const pt = nombre === "postulaciones" ? puntos(d) : null;
+      lista.push({d, pt, id: x.name, nombre: d.nombre || "", apellido: d.apellido || "", email: d.email || "", institucion: d.institucion || "", puntos: pt ? pt[0] + pt[1] + pt[2] : -1, fecha: new Date(x.fields.fecha ? x.fields.fecha.timestampValue : x.createTime)});
     }
     sig = j.nextPageToken || "";
   } while (sig);
   return lista;
+};
+// Une las postulaciones con los registros iniciales de quienes todavía no postulan.
+const leer = async () => {
+  const [post, reg] = await Promise.all([leerTodo("postulaciones"), leerTodo("registros")]), ya = new Set(post.map(r => r.email));
+  return [...post, ...reg.filter(r => !ya.has(r.email))];
 };
 
 // Agrupa las instituciones sin distinguir mayúsculas, tildes ni signos. Muestra la forma más usada.
@@ -188,7 +208,7 @@ const pintarResumen = () => {
   const base = new Date(hoy + "T12:00:00Z").getTime();
   const d = Array.from({length: 14}, (_, i) => new Date(base - (13 - i) * 864e5).toISOString().slice(0, 10));
   const sem = d.slice(7).reduce((s, k) => s + (por[k] || 0), 0), pct = Math.round(todos.length / CUPO * 100);
-  $("cifras").innerHTML = `<div><b>${num(todos.length)}</b>${todos.length === 1 ? "registro" : "registros"} para ${CUPO} cupos (${pct}%)<div class="cupo" style="padding:0;border:0"><i style="width:${Math.min(pct, 100)}%"></i></div></div><div><b>${num(grupos.length)}</b>${grupos.length === 1 ? "institución" : "instituciones"}</div><div><b>${num(por[hoy] || 0)}</b>hoy</div><div><b>${num(sem)}</b>últimos 7 días</div>`;
+  $("cifras").innerHTML = `<div><b>${num(todos.length)}</b>${todos.length === 1 ? "registro" : "registros"} para ${CUPO} cupos (${pct}%)<div class="cupo" style="padding:0;border:0"><i style="width:${Math.min(pct, 100)}%"></i></div></div><div><b>${num(grupos.length)}</b>${grupos.length === 1 ? "institución" : "instituciones"}</div><div><b>${num(todos.filter(r => r.pt).length)}</b>postulaciones completas</div><div><b>${num(por[hoy] || 0)}</b>hoy</div><div><b>${num(sem)}</b>últimos 7 días</div>`;
   const max = Math.max(1, ...d.map(k => por[k] || 0)), tope = d.find(k => por[k] === max);
   $("dias").innerHTML = d.map(k => { const n = por[k] || 0; return `<div class="dia" tabindex="0" role="img" data-t="${corta(k)}: ${num(n)} ${n === 1 ? "registro" : "registros"}" aria-label="${corta(k)}: ${n}">${n && (k === tope || k === hoy) ? num(n) : ""}<i style="height:${n / max * 85}%"></i></div>`; }).join("");
   $("eje").innerHTML = `<span>${corta(d[0])}</span><span>hoy</span>`;
@@ -206,15 +226,16 @@ const pintarResumen = () => {
   $("rev").innerHTML = avisos.map(a => `<li>${a}</li>`).join("") || `<li>${todos.length ? "No encontramos nombres repetidos ni instituciones parecidas." : "Aquí aparecerán los posibles duplicados."}</li>`;
 };
 
-const COL = [["nombre", "Nombre"], ["apellido", "Apellido"], ["email", "Correo"], ["institucion", "Institución"], ["fecha", "Fecha"]];
+const COL = [["nombre", "Nombre"], ["apellido", "Apellido"], ["email", "Correo"], ["institucion", "Institución"], ["puntos", "Puntos (de 20)"], ["fecha", "Fecha"]];
+const celda = (r, k) => k === "fecha" ? fecha(r.fecha) : k === "puntos" ? (r.pt ? String(r.puntos) : "Sin postular") : r[k];
 const pintarTabla = () => {
   const q = norm($("buscar").value), f = $("filtro").value, [c, s] = orden;
-  vista = todos.filter(r => (!f || r.grupo === f) && (!q || norm(`${r.nombre} ${r.apellido} ${r.email} ${r.institucion}`).includes(q)))
-    .sort((a, b) => s * (c === "fecha" ? a.fecha - b.fecha : a[c].localeCompare(b[c], "es")));
+  vista = todos.filter(r => (!f || r.grupo === f) && (!$("tipo").value || !!r.pt === ($("tipo").value === "p")) && (!q || norm(`${r.nombre} ${r.apellido} ${r.email} ${r.institucion}`).includes(q)))
+    .sort((a, b) => s * (c === "fecha" || c === "puntos" ? a[c] - b[c] : a[c].localeCompare(b[c], "es")));
   const pags = Math.max(1, Math.ceil(vista.length / POR_PAGINA));
   pagina = Math.min(pagina, pags - 1);
   $("cab").innerHTML = COL.map(([k, t]) => `<th aria-sort="${k === c ? (s > 0 ? "ascending" : "descending") : "none"}"><button data-c="${k}">${t}${k === c ? (s > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
-  $("filas").innerHTML = vista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map(r => "<tr>" + COL.map(([k, t]) => `<td data-l="${t}">${esc(k === "fecha" ? fecha(r.fecha) : r[k])}</td>`).join("") + "</tr>").join("");
+  $("filas").innerHTML = vista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map(r => "<tr>" + COL.map(([k, t]) => `<td data-l="${t}">${k === "nombre" && r.pt ? `<button class="l" data-ver="${esc(r.id)}">${esc(r.nombre)}</button>` : esc(celda(r, k))}</td>`).join("") + "</tr>").join("");
   $("cuenta").textContent = !todos.length ? "Aún no hay registros." : !vista.length ? "Ningún estudiante coincide con la búsqueda." : `${est(vista.length)} en la lista. Las descargas incluyen ${vista.length === todos.length ? "a todos" : "solo a estos"}.`;
   $("csv").disabled = $("pdf").disabled = !vista.length;
   $("pag").hidden = pags < 2; $("n-pag").textContent = `Página ${pagina + 1} de ${pags}`;
@@ -261,17 +282,27 @@ $("actualizar").addEventListener("click", async () => {
 $("inst").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (!b) return; $("filtro").value = $("filtro").value === b.dataset.id ? "" : b.dataset.id; pagina = 0; pintarInst(); pintarTabla(); });
 $("mas").addEventListener("click", () => { abierto = !abierto; pintarInst(); });
 $("buscar").addEventListener("input", () => { pagina = 0; pintarTabla(); });
+$("tipo").addEventListener("change", () => { pagina = 0; pintarTabla(); });
 $("filtro").addEventListener("change", () => { pagina = 0; pintarInst(); pintarTabla(); });
 $("cab").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c; orden = [c, orden[0] === c ? -orden[1] : 1]; pintarTabla(); $("cab").querySelector(`[data-c=${c}]`).focus(); });
 $("ant").addEventListener("click", () => { pagina--; pintarTabla(); });
 $("sig").addEventListener("click", () => { pagina++; pintarTabla(); });
 ["mouseover", "focusin"].forEach(t => $("dias").addEventListener(t, e => { const d = e.target.closest("[data-t]"); if (d) $("lee").textContent = d.dataset.t; }));
 
+$("filas").addEventListener("click", e => {
+  const b = e.target.closest("[data-ver]"), r = b && todos.find(x => x.id === b.dataset.ver); if (!r) return;
+  $("f-t").textContent = r.nombre + " " + r.apellido;
+  $("f-p").textContent = `${r.puntos} de 20 puntos automáticos: promedio, ${r.pt[0]} de 10; horas semanales, ${r.pt[1]} de 5; certificaciones previas, ${r.pt[2]} de 5 (falta verificar los documentos).`;
+  $("f-c").innerHTML = SECCIONES.map((s, i) => { const l = PREGUNTAS.filter(q => q[2] === i && r.d[q[0]]); return l.length ? `<h3>${i + 1}. ${esc(s)}</h3><dl>${l.map(q => `<dt>${esc(q[1])}</dt><dd>${esc(r.d[q[0]])}</dd>`).join("")}</dl>` : ""; }).join("");
+  $("ficha").showModal(); $("ficha").scrollTop = 0;
+});
+$("cerrar").addEventListener("click", () => $("ficha").close());
+
 const archivo = ext => `registros-talenttech-${dia(new Date())}.${ext}`;
 $("csv").addEventListener("click", () => {
   // Un apóstrofo evita que Excel ejecute como fórmula un texto que empieza con = + - @
   const c = v => `"${(/^[=+\-@\t]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
-  const t = [COL.map(x => x[1]), ...vista.map(r => COL.map(([k]) => k === "fecha" ? fecha(r.fecha) : r[k]))].map(f => f.map(c).join(";")).join("\r\n");
+  const t = [["Fecha", "Estado", "Puntos automáticos (de 20)", ...PREGUNTAS.map(q => q[1])], ...vista.map(r => [fecha(r.fecha), r.pt ? "Postulación completa" : "Sin postular", r.pt ? String(r.puntos) : "", ...PREGUNTAS.map(q => r.d[q[0]] || "")])].map(f => f.map(c).join(";")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t], {type: "text/csv;charset=utf-8"}));
   a.download = archivo("csv"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
@@ -288,7 +319,7 @@ $("pdf").addEventListener("click", async () => {
     const est1 = {styles: {fontSize: 9, cellPadding: 2, overflow: "linebreak"}, headStyles: {fillColor: azul}, alternateRowStyles: {fillColor: [241, 245, 250]}, margin: {left: 14, right: 14, bottom: 16}};
     doc.autoTable({...est1, startY: 41, head: [["Institución", "Estudiantes", "Porcentaje"]], body: g.map(x => [x.nombre, num(x.n), Math.round(x.n / lista.length * 100) + "%"])});
     doc.addPage();
-    doc.autoTable({...est1, startY: 14, head: [["N.º", ...COL.map(x => x[1])]], body: lista.map((r, i) => [i + 1, r.nombre, r.apellido, r.email, r.institucion, fecha(r.fecha)]), columnStyles: {0: {cellWidth: 12}, 5: {cellWidth: 32}}});
+    doc.autoTable({...est1, startY: 14, head: [["N.º", ...COL.map(x => x[1])]], body: lista.map((r, i) => [i + 1, ...COL.map(([k]) => celda(r, k))]), columnStyles: {0: {cellWidth: 12}, 5: {cellWidth: 24}, 6: {cellWidth: 32}}});
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) doc.setPage(i).setFontSize(9).setTextColor(90).text(`Contiene datos personales. Página ${i} de ${n}`, 14, 203);
     doc.save(archivo("pdf"));
