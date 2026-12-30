@@ -105,22 +105,18 @@ const PASOS = [
   L(1, "s4_1", "¿Cuál es su principal objetivo profesional para los próximos tres años?"),
   {n: 2, id: "s4_2", k: "varias", orden: 1, t: "¿En qué área tecnológica le gustaría especializarse?", o: ["Super Inteligencia", "Ciencia y análisis de datos", "Desarrollo de software", "Computación en la nube (Cloud Computing)", "Ciberseguridad", "Redes e infraestructura tecnológica", "Automatización y transformación digital", "Otra"], p: "Marque una o varias, empezando por la que más le interesa. El orden en que las marca es su prioridad."},
   O(3, "s4_3", "¿Qué tipo de oportunidad profesional espera alcanzar al completar el programa?", ["Conseguir mi primer empleo en el sector tecnológico", "Mejorar mi posición laboral actual", "Acceder a oportunidades de empleo internacional", "Desarrollar un emprendimiento tecnológico", "Especializarme en mi área profesional", "Fortalecer mi perfil académico"], {p: "Elija la principal."}),
-  L(4, "s4_4", "¿Cómo considera que las competencias que adquirirá en este programa contribuirán a su empleabilidad?"),
-  O(5, "s4_5", "¿Ha identificado oportunidades laborales en las que podría aplicar las competencias que espera desarrollar?", ["Sí", "No", "Estoy investigando actualmente"])]},
+  O(4, "s4_4", "¿Ha identificado oportunidades laborales en las que podría aplicar las competencias que espera desarrollar?", ["Sí", "No", "Estoy investigando actualmente"])]},
  {n: "Motivación y compromiso", s: "Completar el programa exige constancia. Responda según su disponibilidad real.", q: [
   L(1, "s5_1", "¿Por qué desea participar en este programa de formación tecnológica?"),
   L(2, "s5_2", "¿Qué lo diferencia de otros postulantes y por qué considera que debería ser seleccionado?"),
   O(3, "s5_3", "¿Cuántas horas semanales puede dedicar al programa?", [["Menos de 5 horas", 0], ["Entre 5 y 10 horas", 3], ["Entre 10 y 15 horas", 4], ["Entre 15 y 20 horas", 5], ["Más de 20 horas", 5]]),
   O(4, "s5_4", "¿Tiene disponibilidad para participar en actividades virtuales, evaluaciones, tutorías y sesiones de seguimiento?", ["Sí", "No", "Depende del horario"]),
-  O(5, "s5_5", "¿Está dispuesto a completar todas las etapas de formación y evaluación establecidas por el programa?", ["Sí", "No"]),
-  L(6, "s5_6", "Describa una experiencia en la que haya demostrado perseverancia y compromiso para alcanzar un objetivo académico o profesional")]},
+  L(5, "s5_5", "Describa una experiencia en la que haya demostrado perseverancia y compromiso para alcanzar un objetivo académico o profesional")]},
  {n: "Potencial de certificación internacional", s: "Su nivel de inglés no limita su postulación. Nos ayuda a planificar el apoyo.", q: [
   S(1, "s6_1", "¿Ha obtenido anteriormente certificaciones tecnológicas internacionales?", "¿Cuáles?", {o: [["Sí", 5], ["No", 0]]}),
-  O(2, "s6_2", "¿Conoce la importancia de las certificaciones profesionales emitidas por organizaciones tecnológicas estadounidenses?", ["Sí", "No"]),
-  O(3, "s6_3", "¿Está dispuesto a prepararse y rendir evaluaciones internacionales para obtener una certificación?", ["Sí", "No"]),
-  E(4, "s6_4", "¿Qué tan comprometido está con la obtención de al menos una certificación al finalizar el programa?", "Nada comprometido", "Muy comprometido"),
-  O(5, "s6_5", "¿Ha rendido anteriormente exámenes de certificación en inglés?", ["Sí", "No"]),
-  O(6, "s6_6", "¿Cuál es su nivel de inglés?", ["A1 – Principiante", "A2 – Básico", "B1 – Intermedio", "B2 – Intermedio alto", "C1 – Avanzado", "C2 – Dominio", "No tengo conocimientos de inglés"])]},
+  E(2, "s6_2", "¿Qué tan comprometido está con la obtención de al menos una certificación al finalizar el programa?", "Nada comprometido", "Muy comprometido"),
+  O(3, "s6_3", "¿Ha rendido anteriormente exámenes de certificación en inglés?", ["Sí", "No"]),
+  O(4, "s6_4", "¿Cuál es su nivel de inglés?", ["A1 – Principiante", "A2 – Básico", "B1 – Intermedio", "B2 – Intermedio alto", "C1 – Avanzado", "C2 – Dominio", "No tengo conocimientos de inglés"])]},
  {n: "Aplicación práctica e impacto", s: "Piense en situaciones reales de su entorno.", q: [
   L(1, "s7_1", "¿Cómo aplicaría los conocimientos adquiridos en su entorno laboral, académico o profesional?"),
   L(2, "s7_2", "Describa un problema de su comunidad, institución o sector productivo que podría resolverse mediante tecnología"),
@@ -130,8 +126,7 @@ const PASOS = [
  {n: "Vinculación con el ecosistema tecnológico estadounidense", s: "Cuéntenos qué le interesa de las tecnologías y los estándares de Estados Unidos.", q: [
   E(1, "s8_1", "¿Qué interés tiene en conocer las tecnologías y metodologías desarrolladas por empresas y organizaciones estadounidenses?", "Ninguno", "Muy alto"),
   S(2, "s8_2", "¿Conoce alguna empresa, plataforma u organización tecnológica de Estados Unidos cuyas soluciones le gustaría aprender a utilizar?", "¿Cuál y para qué la usaría?"),
-  L(3, "s8_3", "¿Qué importancia considera que tienen las certificaciones estadounidenses para competir en el mercado laboral internacional?"),
-  L(4, "s8_4", "¿Cómo aplicaría los conocimientos adquiridos para contribuir al desarrollo tecnológico de Ecuador?")]},
+  L(3, "s8_3", "¿Qué importancia considera que tienen las certificaciones estadounidenses para competir en el mercado laboral internacional?")]},
  {n: "Declaración y compromiso", s: "Lea y acepte cada declaración antes de enviar su postulación.", q: [
   {id: "c1", k: "check", t: "<b>Veracidad.</b> Declaro que tengo 18 años cumplidos, que la información y los documentos que entrego son verdaderos, y autorizo que se verifiquen. Entiendo que los datos falsos anulan mi postulación o mi cupo."},
   {id: "c2", k: "check", t: "<b>Selección por mérito.</b> Entiendo que postular no garantiza un cupo y que la selección sigue los criterios y puntajes publicados."},
@@ -152,7 +147,7 @@ const campo = q => {
     : `<input id="${q.id}" name="${q.id}" type="${q.tipo || "text"}" ${q.modo ? `inputmode="${q.modo}"` : ""} autocomplete="${q.a || "off"}" maxlength="200" ${des(q)}>`;
   return `<div class="q"><label for="${q.id}">${tit(q)}</label>${pista(q)}${c}${err(q)}</div>`;
 };
-f.innerHTML = PASOS.map((p, i) => `<section data-p="${i}" ${i ? "hidden" : ""}><h2 tabindex="-1">${p.n}</h2><p class="sub">${p.s}</p>${p.q.map(campo).join("")}</section>`).join("") + `<div class="cta"><button type="button" id="atras">Atrás</button><button class="p" id="sig"></button></div><p class="e" id="aviso" role="alert"></p><div class="trampa" aria-hidden="true"><label>No llenar<input name="web" tabindex="-1" autocomplete="off"></label></div>`;
+f.innerHTML = PASOS.map((p, i) => `<section data-p="${i}" ${i ? "hidden" : ""}><h2 tabindex="-1">${p.n}</h2><p class="sub">${p.s}</p>${p.q.map(campo).join("")}</section>`).join("") + `<div class="cta"><button type="button" id="atras">Atrás</button><button class="p" id="sig"></button></div><p class="e" id="aviso" role="alert"></p><p class="lee" id="previa" role="status" hidden></p><div class="trampa" aria-hidden="true"><label>No llenar<input name="web" tabindex="-1" autocomplete="off"></label></div>`;
 const cedula = v => { if (+v.slice(0, 2) < 1 || (+v.slice(0, 2) > 24 && v.slice(0, 2) !== "30")) return false; const s = [...v.slice(0, 9)].reduce((t, d, i) => { let n = +d * (i % 2 ? 1 : 2); return t + (n > 9 ? n - 9 : n); }, 0); return (10 - s % 10) % 10 === +v[9]; };
 const nota = v => /^\d{1,2}([.,]\d{1,2})?$/.test(v) ? parseFloat(v.replace(",", ".")) : NaN;
 const REGLA = {
@@ -163,8 +158,7 @@ const REGLA = {
   },
   email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Revise el correo. Debe verse así: nombre@ejemplo.com",
   telefono: v => /^\+?[\d\s()-]+$/.test(v) && v.replace(/\D/g, "").length >= 7 && v.replace(/\D/g, "").length <= 15 ? "" : "Revise el número. Por ejemplo: 099 123 4567.",
-  s2_3: v => nota(v) >= 0 && nota(v) <= 10 ? "" : "Escriba un número de 0 a 10. Por ejemplo: 8,75.",
-  s5_5: v => v === "1" ? "Para postular es necesario aceptar todas las etapas del programa." : ""
+  s2_3: v => nota(v) >= 0 && nota(v) <= 10 ? "" : "Escriba un número de 0 a 10. Por ejemplo: 8,75."
 };
 const revisar = q => {
   const c = f.elements[q.id]; let m = "", ok = true;
@@ -179,6 +173,7 @@ const revisar = q => {
   return !m && ok;
 };
 const pintar = foco => {
+  $("aviso").textContent = ""; $("previa").hidden = true;
   f.querySelectorAll("section").forEach((s, i) => s.hidden = i !== paso);
   $("pasos").innerHTML = PASOS.map((p, i) => `<li class="${i < paso ? "ya" : i === paso ? "act" : ""}" ${i === paso ? 'aria-current="step"' : ""}><i>${i + 1}</i><span>${p.n}</span></li>`).join("");
   $("prog").innerHTML = `Sección ${paso + 1} de ${PASOS.length}<span><i style="width:${(paso + 1) / PASOS.length * 100}%"></i></span>`;
@@ -237,7 +232,7 @@ f.addEventListener("input", () => escrito = true);
 addEventListener("beforeunload", e => { if (escrito) e.preventDefault(); });
 const enviar = async () => {
   const b = $("sig"); $("aviso").textContent = "";
-  if (!LISTO) { $("aviso").textContent = "Vista previa: todas las respuestas son válidas, pero la postulación no se guardó."; return; }
+  if (!LISTO) { $("previa").hidden = false; $("previa").textContent = "Vista previa: el formulario está completo y correcto. Todavía no se guarda porque faltan los datos de la cláusula."; return; }
   b.disabled = $("atras").disabled = true; b.textContent = "Enviando…";
   try {
     const d = reunir(), repetido = f.elements.web.value ? false : await guardar(d);
