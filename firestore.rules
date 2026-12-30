@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function texto(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+    // Cuentas que pueden ver los registros en admin.html (UID de Authentication).
+    function esAdmin() {
+      return request.auth != null && request.auth.uid in ['cg5K2plISCfYxiOL4ENL9rgjhRG2'];
+    }
+    // Registros de la primera versión de la página: solo lectura.
+    match /registros/{id} {
+      allow read: if esAdmin();
+    }
+    // El formulario solo puede crear postulaciones. Solo las cuentas de esAdmin()
+    // pueden leerlas, y nadie puede cambiarlas ni borrarlas desde internet.
+    match /postulaciones/{id} {
+      allow read: if esAdmin();
+      allow create: if valida(request.resource.data)
+        // Una postulación por correo: el id es la huella SHA-256 del correo.
+        && id == hashing.sha256(request.resource.data.email).toHexString().lower();
+    }
+    function valida(d) {
+      return d.keys().hasOnly(['nombre', 'apellido', 'email', 'institucion', 'respuestas', 'acepto', 'fecha'])
+        && texto(d.nombre, 200) && texto(d.apellido, 200) && texto(d.institucion, 200)
+        && texto(d.email, 200) && d.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && d.acepto == true && d.fecha == request.time
+        && completas(d.respuestas);
+    }
+    // Solo mayores de edad: 18 años cumplidos el día en que postulan (fecha AAAA-MM-DD).
+    function mayor(n) {
+      return n.size() == 3 && int(n[0]) > 1900 && (int(n[0]) + 18) * 10000 + int(n[1]) * 100 + int(n[2])
+        <= request.time.year() * 10000 + request.time.month() * 100 + request.time.day();
+    }
+    // Todas las preguntas obligatorias, ningún campo desconocido y un tamaño total razonable.
+    function completas(r) {
+      return r is map
+        && r.keys().hasAll(['identificacion', 'nacimiento', 'telefono', 'ciudad', 'provincia', 'trabaja', 'perfil', 's2_1', 's2_2', 's2_3', 's2_4', 's2_5', 's2_6', 's3_1', 's3_2', 's3_3', 's3_4', 's3_5', 's3_6', 's3_7', 's4_1', 's4_2', 's4_3', 's4_4', 's4_5', 's5_1', 's5_2', 's5_3', 's5_4', 's5_5', 's5_6', 's6_1', 's6_2', 's6_3', 's6_4', 's6_5', 's6_6', 's7_1', 's7_2', 's7_3', 's7_4', 's7_5', 's8_1', 's8_2', 's8_3', 's8_4'])
+        && r.keys().hasOnly(['identificacion', 'nacimiento', 'telefono', 'ciudad', 'provincia', 'trabaja', 'perfil', 's2_1', 's2_2', 's2_3', 's2_4', 's2_5', 's2_6', 's3_1', 's3_2', 's3_3', 's3_4', 's3_5', 's3_6', 's3_7', 's4_1', 's4_2', 's4_3', 's4_4', 's4_5', 's5_1', 's5_2', 's5_3', 's5_4', 's5_5', 's5_6', 's6_1', 's6_2', 's6_3', 's6_4', 's6_5', 's6_6', 's7_1', 's7_2', 's7_3', 's7_4', 's7_5', 's8_1', 's8_2', 's8_3', 's8_4', 's2_4_d', 's3_3_d', 's6_1_d', 's7_3_d', 's7_4_d', 's8_2_d'])
+        && mayor(r.nacimiento.split('-'))
+        && !r.values().hasAny(['']) && r.values().join('').size() <= 12000;
+    }
+  }
+}
