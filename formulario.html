@@ -68,12 +68,11 @@ button{min-height:52px;padding:0 28px;border-radius:9px;border:1.5px solid var(-
 <script>
 {
 // Datos de la cláusula de protección de datos. Mientras falte alguno, la página queda en vista previa y no guarda nada.
-const RESPONSABLE = "", CORREO = "", PLAZO = "";
+const RESPONSABLE = "Xavier Fernando Benitez Mejia", CORREO = "xavier@krugerschool.edu.ec", PLAZO = "un año después de terminar el programa";
 const PROYECTO = "talenttech-d06f0", API = "https://firestore.googleapis.com/v1/";
 const LISTO = !!(RESPONSABLE && CORREO && PLAZO);
 const T = (n, id, t, x = {}) => ({n, id, t, k: "texto", ...x}), O = (n, id, t, o, x = {}) => ({n, id, t, k: "opcion", o: o.map(v => [].concat(v)), ...x}), L = (n, id, t, x = {}) => ({n, id, t, k: "largo", ...x}), E = (n, id, t, a, b, x = {}) => ({n, id, t, k: "escala", a, b, ...x});
 const S = (n, id, t, d, x = {}) => ({n, id, t, k: "opcion", o: [["Sí"], ["No"]], d, ...x}); // d: pregunta que aparece al responder "Sí"
-// En cada opción, el segundo valor son los puntos definidos en la propuesta de selección.
 const PASOS = [
  {n: "Información personal", s: "Usaremos estos datos para identificarle y comunicarnos con usted.", q: [
   T(1, "nombres", "Nombres completos", {a: "given-name"}), T(2, "apellidos", "Apellidos completos", {a: "family-name"}),
@@ -86,7 +85,7 @@ const PASOS = [
   T(8, "institucion", "Institución educativa, universidad u organización a la que pertenece", {a: "organization", p: "Escriba el nombre completo, sin siglas."}),
   O(9, "trabaja", "¿Actualmente se encuentra trabajando?", ["Sí, tiempo completo", "Sí, medio tiempo", "No", "Trabajo independiente"]),
   O(10, "perfil", "Perfil actual", ["Estudiante", "Recién graduado", "Profesional", "Emprendedor", "Otro"])]},
- {n: "Perfil académico y mérito", s: "Responda con lo que pueda respaldar. Si queda entre los finalistas, le pediremos su hoja de vida y sus certificados en PDF.", q: [
+ {n: "Perfil académico y mérito", s: "Responda con datos verdaderos. No le pediremos documentos.", q: [
   O(1, "s2_1", "¿Cuál es su nivel de formación académica?", ["Bachillerato", "Técnico / Tecnológico", "Tercer nivel en curso", "Tercer nivel completo", "Posgrado", "Otro"]),
   T(2, "s2_2", "¿Cuál es su área de formación académica?"),
   T(3, "s2_3", "¿Cuál es su promedio académico actual o de su último nivel de estudios?", {modo: "decimal", p: "Escríbalo sobre 10. Por ejemplo: 8,75."}),
@@ -109,11 +108,11 @@ const PASOS = [
  {n: "Motivación y compromiso", s: "Completar el programa exige constancia. Responda según su disponibilidad real.", q: [
   L(1, "s5_1", "¿Por qué desea participar en este programa de formación tecnológica?"),
   L(2, "s5_2", "¿Qué lo diferencia de otros postulantes y por qué considera que debería ser seleccionado?"),
-  O(3, "s5_3", "¿Cuántas horas semanales puede dedicar al programa?", [["Menos de 5 horas", 0], ["Entre 5 y 10 horas", 3], ["Entre 10 y 15 horas", 4], ["Entre 15 y 20 horas", 5], ["Más de 20 horas", 5]]),
+  O(3, "s5_3", "¿Cuántas horas semanales puede dedicar al programa?", ["Menos de 5 horas", "Entre 5 y 10 horas", "Entre 10 y 15 horas", "Entre 15 y 20 horas", "Más de 20 horas"]),
   O(4, "s5_4", "¿Tiene disponibilidad para participar en actividades virtuales, evaluaciones, tutorías y sesiones de seguimiento?", ["Sí", "No", "Depende del horario"]),
   L(5, "s5_5", "Describa una experiencia en la que haya demostrado perseverancia y compromiso para alcanzar un objetivo académico o profesional")]},
  {n: "Potencial de certificación internacional", s: "Su nivel de inglés no limita su postulación. Nos ayuda a planificar el apoyo.", q: [
-  S(1, "s6_1", "¿Ha obtenido anteriormente certificaciones tecnológicas internacionales?", "¿Cuáles?", {o: [["Sí", 5], ["No", 0]]}),
+  S(1, "s6_1", "¿Ha obtenido anteriormente certificaciones tecnológicas internacionales?", "¿Cuáles?"),
   E(2, "s6_2", "¿Qué tan comprometido está con la obtención de al menos una certificación al finalizar el programa?", "Nada comprometido", "Muy comprometido"),
   O(3, "s6_3", "¿Ha rendido anteriormente exámenes de certificación en inglés?", ["Sí", "No"]),
   O(4, "s6_4", "¿Cuál es su nivel de inglés?", ["A1 – Principiante", "A2 – Básico", "B1 – Intermedio", "B2 – Intermedio alto", "C1 – Avanzado", "C2 – Dominio", "No tengo conocimientos de inglés"])]},
@@ -128,10 +127,10 @@ const PASOS = [
   S(2, "s8_2", "¿Conoce alguna empresa, plataforma u organización tecnológica de Estados Unidos cuyas soluciones le gustaría aprender a utilizar?", "¿Cuál y para qué la usaría?"),
   L(3, "s8_3", "¿Qué importancia considera que tienen las certificaciones estadounidenses para competir en el mercado laboral internacional?")]},
  {n: "Declaración y compromiso", s: "Lea y acepte cada declaración antes de enviar su postulación.", q: [
-  {id: "c1", k: "check", t: "<b>Veracidad.</b> Declaro que tengo 18 años cumplidos, que la información y los documentos que entrego son verdaderos, y autorizo que se verifiquen. Entiendo que los datos falsos anulan mi postulación o mi cupo."},
+  {id: "c1", k: "check", t: "<b>Veracidad.</b> Declaro que tengo 18 años cumplidos, y que toda la información que entrego es verdadera. Entiendo que los datos falsos anulan mi postulación o mi cupo."},
   {id: "c2", k: "check", t: "<b>Selección por mérito.</b> Entiendo que postular no garantiza un cupo y que la selección sigue los criterios y puntajes publicados."},
   {id: "c3", k: "check", t: "<b>Compromiso.</b> Si soy seleccionado, me comprometo a completar todas las etapas del programa y a presentarme al examen de certificación que me corresponda."},
-  {id: "c4", k: "check", antes: `<div class="lee"><h3>Cláusula de protección de datos personales</h3><p>El responsable de sus datos es ${RESPONSABLE || "[responsable por definir]"}. Los usará para evaluar su postulación, verificar sus documentos, comunicarse con usted, gestionar su participación y medir los resultados del programa, incluso hasta seis meses después de terminarlo.</p><p>Podrán acceder a ellos los equipos de iKruger y de la Misión Diplomática de los Estados Unidos en el Ecuador a cargo de la iniciativa, y los proveedores tecnológicos que los almacenan. No se venderán ni se usarán para otros fines. Se conservarán durante ${PLAZO || "[plazo por definir]"}.</p><p>Una parte del puntaje se calcula de forma automática. Usted puede pedir que una persona lo revise. También puede acceder a sus datos, corregirlos, eliminarlos, recibir una copia, oponerse a su uso o retirar este consentimiento cuando quiera, escribiendo a ${CORREO || "[correo por definir]"}. Si no los entrega o retira el consentimiento, no podremos continuar con su postulación.</p></div>`, t: "<b>Datos personales.</b> He leído la cláusula y acepto de forma libre, específica, informada e inequívoca el uso de mis datos para los fines indicados, según la Ley Orgánica de Protección de Datos Personales."}]}
+  {id: "c4", k: "check", antes: `<div class="lee"><h3>Cláusula de protección de datos personales</h3><p>El responsable de sus datos es ${RESPONSABLE || "[responsable por definir]"}. Los usará para evaluar su postulación, comunicarse con usted, gestionar su participación y medir los resultados del programa, incluso hasta seis meses después de terminarlo.</p><p>Podrán acceder a ellos los equipos de iKruger y de la Misión Diplomática de los Estados Unidos en el Ecuador a cargo de la iniciativa, y los proveedores tecnológicos que los almacenan. No se venderán ni se usarán para otros fines. Se conservarán durante ${PLAZO || "[plazo por definir]"}.</p><p>El puntaje se calcula de forma automática con sus respuestas y una persona del equipo confirma los resultados. Usted puede pedir que se revise su puntaje. También puede acceder a sus datos, corregirlos, eliminarlos, recibir una copia, oponerse a su uso o retirar este consentimiento cuando quiera, escribiendo a ${CORREO || "[correo por definir]"}. Si no los entrega o retira el consentimiento, no podremos continuar con su postulación.</p></div>`, t: "<b>Datos personales.</b> He leído la cláusula y acepto de forma libre, específica, informada e inequívoca el uso de mis datos para los fines indicados, según la Ley Orgánica de Protección de Datos Personales."}]}
 ];
 const marcas = {}; // marcas: opciones elegidas en cada pregunta múltiple, de mayor a menor prioridad
 const $ = i => document.getElementById(i), f = $("f"); let paso = 0;

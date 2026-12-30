@@ -21,7 +21,7 @@ h1{font-size:clamp(25px,3vw,34px)}h2{font-size:20px}
 .g{padding-inline:max(4vw,16px)}.w{max-width:1240px;margin-inline:auto}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;padding:0 18px;border-radius:9px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);font-weight:700;cursor:pointer}
-button:hover{background:#e4edf7}button:disabled{opacity:.55;cursor:wait}
+button:hover{background:#e4edf7}button:disabled{opacity:.55;cursor:not-allowed}
 .p{background:var(--boton);border-color:var(--boton);color:#fff}.p:hover{background:#a83800}
 .l{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:4px;font-weight:600}.l:hover{background:none}
 input,select{min-height:44px;width:100%;padding:8px 12px;background:#fff;border:1.5px solid var(--borde);border-radius:9px}
@@ -62,6 +62,12 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);ver
 th{padding:0}th button{border:0;background:none;padding:0 12px;color:inherit;width:100%;text-align:left;white-space:nowrap}
 td:last-child{white-space:nowrap}
 dialog{border:0;border-radius:16px;padding:clamp(18px,3vw,30px);width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 32px);color:var(--ink)}dialog::backdrop{background:#061a33b3}
+small{color:var(--suave);font-size:14px}.acc{margin-top:14px}#aviso-l{margin-top:10px}
+.luz{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.luz::before{content:"";width:12px;height:12px;border-radius:50%;background:#7f8da0}.luz.verde::before{background:#1b8a4b}.luz.amarillo::before{background:#f0b400}.luz.rojo::before{background:#c62828}
+.conf{background:#fff3ea;border-radius:12px;padding:16px 18px;margin-top:14px;display:grid;gap:12px}
+#ficha h3{margin:26px 0 8px;font-size:18px;color:var(--azul)}#f-t{outline:0}
+.pts{margin:0}.pts div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--linea)}.pts dt{font-weight:700;flex:1;min-width:0}.pts dt small{display:block;font-weight:400}.pts dd{margin:0;white-space:nowrap;flex:none;width:auto}#f-b [aria-pressed=true]{background:var(--azul);color:#fff}
+#m-estado{margin-bottom:16px}.correo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}#f-texto{display:grid;gap:14px;align-content:start}#f-texto textarea{display:block;width:100%;margin-top:5px;padding:12px;font:inherit;font-weight:400;line-height:1.5;color:inherit;border:1.5px solid var(--borde);border-radius:9px;resize:vertical}#f-texto input{margin-top:5px}#m-ver{width:100%;height:840px;border:1px solid var(--linea);border-radius:12px;margin-top:5px;background:#eef3f8}@media(max-width:900px){.correo{grid-template-columns:minmax(0,1fr)}}
 #cerrar{flex:none}td .l{min-height:0;text-align:left}
 dialog .cab{align-items:start;flex-wrap:nowrap}#f-c h3{margin:26px 0 4px;font-size:18px;color:var(--azul)}#f-c dl{margin:0}#f-c dt{color:var(--suave);margin-top:12px}#f-c dd{margin:0;overflow-wrap:anywhere}
 .pag{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
@@ -100,15 +106,29 @@ dialog .cab{align-items:start;flex-wrap:nowrap}#f-c h3{margin:26px 0 4px;font-si
 <div class="filtros">
 <label>Buscar<input id="buscar" type="search" placeholder="Nombre, correo o institución"></label>
 <label>Institución<select id="filtro"></select></label>
-<label>Estado<select id="tipo"><option value="">Todos</option><option value="p">Postulación completa</option><option value="r">Sin postular</option></select></label>
+<label>Estado<select id="tipo"><option value="">Todos</option><option value="verde">Semáforo verde</option><option value="amarillo">Semáforo amarillo</option><option value="rojo">Semáforo rojo</option><option value="gris">Identificación repetida</option><option value="pend">En stand by</option><option value="aprobado">Aprobados</option><option value="espera">Lista de espera</option><option value="no">No seleccionados</option><option value="r">Sin postular</option></select></label>
 <button class="p" id="csv">Descargar CSV</button><button class="p" id="pdf">Descargar PDF</button></div>
+<div class="fila acc"><button id="aplicar">Aplicar semáforo</button><button id="correos">Copiar correos de la lista</button></div>
+<div class="conf" id="conf" hidden><p id="conf-t"></p><div class="fila"><button class="p" id="conf-si">Confirmar</button><button id="conf-no">Cancelar</button></div></div>
+<p class="nota" id="aviso-l" role="status"></p>
 <p class="nota" id="cuenta" role="status" style="margin-block:12px"></p>
 <div class="tabla"><table><thead><tr id="cab"></tr></thead><tbody id="filas"></tbody></table></div>
 <div class="pag" id="pag" style="margin-top:14px"><button id="ant">Anterior</button><span id="n-pag"></span><button id="sig">Siguiente</button></div>
 </section>
+<section class="caja" id="mensajes"><h2>Correo de aprobación</h2><p class="nota" id="m-estado"></p>
+<div class="correo"><form id="f-texto"><label>Asunto<input id="m-asunto" maxlength="150" required></label>
+<label>Mensaje<textarea id="m-texto" rows="18" maxlength="3000" required aria-describedby="m-ayuda"></textarea></label>
+<p class="nota" id="m-ayuda">Deja una línea en blanco entre párrafos. Empieza con un guion y un espacio cada punto de una lista. El saludo con el nombre se agrega solo.</p>
+<div class="fila"><button class="p" id="m-guardar">Guardar texto</button><button type="button" id="m-prueba">Enviarme una prueba</button><button type="button" class="l" id="m-original">Volver al texto original</button></div>
+<p id="m-aviso" role="status"></p></form>
+<div><p style="font-weight:600">Así lo verá el postulante</p><iframe id="m-ver" title="Vista del correo de aprobación" sandbox></iframe></div></div></section>
 </div></main></div>
 
-<dialog id="ficha" aria-labelledby="f-t"><div class="cab"><h2 id="f-t"></h2><button id="cerrar">Cerrar</button></div><p class="nota" id="f-p"></p><div id="f-c"></div></dialog>
+<dialog id="ficha" aria-labelledby="f-t"><div class="cab"><h2 id="f-t" tabindex="-1"></h2><button id="cerrar">Cerrar</button></div><p class="nota" id="f-p"></p>
+<div id="f-r"></div>
+<section id="f-d"><h3>Decisión</h3><p class="nota">Al aprobar, la persona recibe el correo de felicitación unos 10 minutos después. Hasta entonces puedes cambiar la decisión.</p><div class="fila" id="f-b"><button data-e="aprobado">Aprobar</button><button data-e="espera">Lista de espera</button><button data-e="no">No seleccionado</button><button data-e="">Dejar en stand by</button></div></section>
+<p class="err" id="f-e" role="alert"></p><p class="nota" id="f-q" role="status"></p>
+<div id="f-c"></div></dialog>
 
 <script>
 {
@@ -121,9 +141,27 @@ const DATOS = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/database
 const SECCIONES = ["Información personal", "Perfil académico y mérito", "Aptitud tecnológica y potencial de aprendizaje", "Desarrollo profesional y empleabilidad", "Motivación y compromiso", "Potencial de certificación internacional", "Aplicación práctica e impacto", "Vinculación con el ecosistema tecnológico estadounidense", "Declaración y compromiso"];
 // Cada pregunta: campo guardado, texto y sección (desde 0).
 const PREGUNTAS = [["nombre", "1.1 Nombres completos", 0], ["apellido", "1.2 Apellidos completos", 0], ["identificacion", "1.3 Número de identificación", 0], ["nacimiento", "1.4 Fecha de nacimiento", 0], ["email", "1.5 Correo electrónico", 0], ["telefono", "1.6 Número de teléfono / WhatsApp", 0], ["ciudad", "1.7 Ciudad de residencia", 0], ["provincia", "Provincia de residencia", 0], ["institucion", "1.8 Institución educativa, universidad u organización a la que pertenece", 0], ["trabaja", "1.9 ¿Actualmente se encuentra trabajando?", 0], ["perfil", "1.10 Perfil actual", 0], ["s2_1", "2.1 ¿Cuál es su nivel de formación académica?", 1], ["s2_2", "2.2 ¿Cuál es su área de formación académica?", 1], ["s2_3", "2.3 ¿Cuál es su promedio académico actual o de su último nivel de estudios?", 1], ["s2_4", "2.4 ¿Ha recibido reconocimientos académicos, becas, premios o distinciones por su desempeño?", 1], ["s2_4_d", "2.4 Detalle: ¿Cuáles?", 1], ["s2_5", "2.5 Describa hasta tres logros académicos o profesionales relevantes", 1], ["s2_6", "2.6 ¿Cuenta con conocimientos previos en alguna de estas áreas?", 1], ["s3_1", "3.1 ¿Cuál es su nivel de conocimientos tecnológicos?", 2], ["s3_2", "3.2 ¿Qué herramientas, lenguajes de programación o plataformas tecnológicas ha utilizado?", 2], ["s3_3", "3.3 ¿Ha participado anteriormente en cursos, capacitaciones o proyectos tecnológicos?", 2], ["s3_3_d", "3.3 Detalle: ¿En cuáles?", 2], ["s3_4", "3.4 Describa una situación en la que haya tenido que aprender una nueva herramienta o tecnología para resolver un problema. ¿Cómo lo hizo y cuál fue el resultado?", 2], ["s3_5", "3.5 ¿Cómo calificaría su capacidad para resolver problemas de manera autónoma?", 2], ["s3_6", "3.6 ¿Qué hace cuando se enfrenta a un problema tecnológico que no sabe resolver?", 2], ["s3_7", "3.7 ¿Qué tan dispuesto está a aprender tecnologías que actualmente desconoce?", 2], ["s4_1", "4.1 ¿Cuál es su principal objetivo profesional para los próximos tres años?", 3], ["s4_2", "4.2 ¿En qué área tecnológica le gustaría especializarse?", 3], ["s4_3", "4.3 ¿Qué tipo de oportunidad profesional espera alcanzar al completar el programa?", 3], ["s4_4", "4.4 ¿Ha identificado oportunidades laborales en las que podría aplicar las competencias que espera desarrollar?", 3], ["s5_1", "5.1 ¿Por qué desea participar en este programa de formación tecnológica?", 4], ["s5_2", "5.2 ¿Qué lo diferencia de otros postulantes y por qué considera que debería ser seleccionado?", 4], ["s5_3", "5.3 ¿Cuántas horas semanales puede dedicar al programa?", 4], ["s5_4", "5.4 ¿Tiene disponibilidad para participar en actividades virtuales, evaluaciones, tutorías y sesiones de seguimiento?", 4], ["s5_5", "5.5 Describa una experiencia en la que haya demostrado perseverancia y compromiso para alcanzar un objetivo académico o profesional", 4], ["s6_1", "6.1 ¿Ha obtenido anteriormente certificaciones tecnológicas internacionales?", 5], ["s6_1_d", "6.1 Detalle: ¿Cuáles?", 5], ["s6_2", "6.2 ¿Qué tan comprometido está con la obtención de al menos una certificación al finalizar el programa?", 5], ["s6_3", "6.3 ¿Ha rendido anteriormente exámenes de certificación en inglés?", 5], ["s6_4", "6.4 ¿Cuál es su nivel de inglés?", 5], ["s7_1", "7.1 ¿Cómo aplicaría los conocimientos adquiridos en su entorno laboral, académico o profesional?", 6], ["s7_2", "7.2 Describa un problema de su comunidad, institución o sector productivo que podría resolverse mediante tecnología", 6], ["s7_3", "7.3 ¿Tiene alguna idea de proyecto tecnológico o emprendimiento que le gustaría desarrollar?", 6], ["s7_3_d", "7.3 Detalle: ¿Cuál es su idea?", 6], ["s7_4", "7.4 ¿Estaría dispuesto a compartir los conocimientos adquiridos con otros estudiantes o profesionales?", 6], ["s7_4_d", "7.4 Detalle: ¿Con quién y cómo lo haría?", 6], ["s7_5", "7.5 ¿Cómo considera que su participación podría contribuir al fortalecimiento del ecosistema tecnológico ecuatoriano?", 6], ["s8_1", "8.1 ¿Qué interés tiene en conocer las tecnologías y metodologías desarrolladas por empresas y organizaciones estadounidenses?", 7], ["s8_2", "8.2 ¿Conoce alguna empresa, plataforma u organización tecnológica de Estados Unidos cuyas soluciones le gustaría aprender a utilizar?", 7], ["s8_2_d", "8.2 Detalle: ¿Cuál y para qué la usaría?", 7], ["s8_3", "8.3 ¿Qué importancia considera que tienen las certificaciones estadounidenses para competir en el mercado laboral internacional?", 7]];
-// Puntos automáticos del formulario, según la propuesta de selección (hasta 20).
+// Puntaje de la propuesta: 100 puntos con las respuestas cerradas, según lo que declara cada persona. Mínimo para aprobar: 60.
+const MINIMO = 60, CRITERIOS = ["Perfil académico y mérito", "Aptitud tecnológica", "Empleabilidad", "Motivación y compromiso", "Potencial de certificación", "Aplicación práctica", "Impacto multiplicador", "Ecosistema tecnológico de Estados Unidos"];
+const si = (k, n) => d => d[k] === "Sí" ? n : 0, tabla = (k, t) => d => t[d[k]] || 0;
+const prom = d => parseFloat((d.s2_3 || "").replace(",", ".")) || 0;
+// Cada fila: criterio, dato, máximo y cálculo.
+const PUNTAJE = [
+  [0, "Promedio (2.3)", 20, d => { const v = prom(d); return v >= 9.5 ? 20 : v >= 9 ? 16 : v >= 8 ? 12 : v >= 7 ? 6 : 0; }],
+  [0, "Reconocimientos (2.4)", 5, si("s2_4", 5)],
+  [1, "Conocimientos previos (2.6)", 10, d => Math.min(10, 2 * AREAS.filter(a => (d.s2_6 || "").includes(a)).length)],
+  [1, "Nivel tecnológico (3.1)", 5, tabla("s3_1", {"Básico": 1, "Intermedio": 3, "Avanzado": 5, "Experto": 5})],
+  [1, "Cursos o proyectos (3.3)", 10, si("s3_3", 10)],
+  [2, "Oportunidades identificadas (4.4)", 5, tabla("s4_4", {"Sí": 5, "Estoy investigando actualmente": 3})],
+  [3, "Horas semanales (5.3)", 10, tabla("s5_3", {"Entre 5 y 10 horas": 5, "Entre 10 y 15 horas": 8, "Entre 15 y 20 horas": 10, "Más de 20 horas": 10})],
+  [3, "Disponibilidad (5.4)", 10, tabla("s5_4", {"Sí": 10, "Depende del horario": 5})],
+  [4, "Certificaciones previas (6.1)", 10, si("s6_1", 10)],
+  [5, "Idea de proyecto (7.3)", 5, si("s7_3", 5)],
+  [6, "Compartir lo aprendido (7.4)", 5, si("s7_4", 5)],
+  [7, "Tecnología de Estados Unidos (8.2)", 5, si("s8_2", 5)]];
+const AREAS = ["Tecnología en general", "Programación", "Análisis de datos", "Super Inteligencia", "Ciberseguridad", "Redes", "Otra área relacionada"];
 const HORAS = {"Menos de 5 horas": 0, "Entre 5 y 10 horas": 3, "Entre 10 y 15 horas": 4, "Entre 15 y 20 horas": 5, "Más de 20 horas": 5};
-const puntos = d => { const v = parseFloat((d.s2_3 || "").replace(",", ".")); return [v >= 9.5 ? 10 : v >= 9 ? 8 : v >= 8 ? 6 : v >= 7 ? 3 : 0, HORAS[d.s5_3] || 0, d.s6_1 === "Sí" ? 5 : 0]; };
+const puntos = d => PUNTAJE.map(x => x[3](d));
 const POR_PAGINA = 50, ZONA = "America/Guayaquil";
 
 const $ = id => document.getElementById(id);
@@ -135,13 +173,43 @@ const dia = d => d.toLocaleDateString("en-CA", {timeZone: ZONA});
 const fecha = d => d.toLocaleString("es-EC", {timeZone: ZONA, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).replace(",", "");
 const corta = k => new Date(k + "T12:00:00Z").toLocaleDateString("es-EC", {timeZone: "UTC", day: "numeric", month: "short"});
 
+// Plantilla de los correos, igual en admin.html y en correos.gs.
+const PROGRAMA = "Trusted Digital Skills and Vendor Certification Initiative";
+const MISION = "Misión Diplomática de los Estados Unidos en el Ecuador";
+const ASUNTO = "¡Felicitaciones! Su postulación fue aprobada";
+const MENSAJE = `Su postulación fue aprobada y tiene un cupo en TalentTech Ecuador. Reconocemos su trayectoria, su interés por la tecnología y su compromiso de aprender.
+
+Usted formará parte de un grupo de 500 personas que se prepararán en competencias digitales, computación en la nube, Super Inteligencia, innovación y empleabilidad.
+
+Qué sigue:
+- En los próximos días le escribiremos con la fecha de inicio y las instrucciones para ingresar a la plataforma.
+- Reserve en su semana las horas de estudio que indicó en su postulación.
+- Si no puede participar, responda a este correo para dar su cupo a otra persona.
+
+El curso es gratuito. ¡Le damos la bienvenida!`;
+// El nombre lo escribe quien postula: solo se saluda con él si parece un nombre.
+const saludo = d => { const n = (d.nombre || "").trim().split(/\s+/)[0]; return /^[\p{L}'’-]{2,25}$/u.test(n) ? ", " + n : ""; };
+const marco = (html, logos) => `<div style="background:#eef3f8;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0a2240">
+<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="width:100%;max-width:600px;margin:0 auto;background:#ffffff;border-collapse:collapse">
+<tr><td style="padding:20px 28px"><img src="${logos}" width="280" alt="${MISION} e iKruger" style="display:block;width:280px;max-width:100%;height:auto;border:0"></td></tr>
+<tr><td style="background:#023671;padding:18px 28px;color:#ffffff;font-size:17px;line-height:24px;font-weight:bold">${PROGRAMA}</td></tr>
+<tr><td style="padding:28px;font-size:16px;line-height:25px">${html}</td></tr>
+<tr><td style="background:#061a33;padding:18px 28px;color:#d5e0ec;font-size:13px;line-height:20px">TalentTech Ecuador. Programa impulsado por la <strong style="color:#ffffff">${MISION}</strong>.</td></tr>
+</table></div>`;
+// Una línea en blanco separa párrafos y las líneas que empiezan con guion forman una lista.
+const cuerpoAprobacion = (d, mensaje) => `<h1 style="margin:0 0 14px;font-size:27px;line-height:34px;color:#023671">¡Felicitaciones${esc(saludo(d))}!</h1>` + mensaje.trim().split(/\n\s*\n/).map(b => {
+  const l = b.split("\n").map(x => x.trim()), t = l.filter(x => !/^- /.test(x)), p = l.filter(x => /^- /.test(x));
+  return (t.length ? `<p style="margin:0 0 ${p.length ? 6 : 14}px">${t.map(esc).join("<br>")}</p>` : "") + (p.length ? `<ul style="margin:0 0 18px;padding-left:22px">${p.map(x => `<li style="margin-bottom:8px">${esc(x.slice(2))}</li>`).join("")}</ul>` : "");
+}).join("");
+
+let sucio = false; // hay cambios sin guardar en el correo de aprobación
 // La sesión vive solo en memoria: al cerrar o recargar la página hay que volver a entrar.
-let token = "", usuario = "", todos = [], grupos = [], vista = [], pagina = 0, orden = ["fecha", -1], abierto = false;
+let token = "", usuario = "", ficha = null, correo = {}, todos = [], grupos = [], vista = [], pagina = 0, orden = ["total", -1], abierto = false;
 
 const salir = aviso => {
-  token = ""; todos = []; grupos = []; vista = [];
+  token = ""; ficha = null; correo = {}; sucio = false; $("m-asunto").value = $("m-texto").value = ""; $("m-ver").srcdoc = ""; $("conf").hidden = true; todos = []; grupos = []; vista = [];
   $("ficha").close();
-  ["cifras","inst","dias","rev","filas","filtro","f-t","f-p","f-c"].forEach(i => $(i).innerHTML = "");
+  ["cifras","inst","dias","rev","filas","filtro","f-t","f-p","f-c","f-r","f-q","aviso-l","m-estado","m-aviso"].forEach(i => $(i).innerHTML = "");
   $("panel").hidden = true; $("entrar").hidden = false; $("clave").value = ""; $("e-entrar").textContent = aviso || "";
 };
 const auth = async (accion, cuerpo) => {
@@ -150,7 +218,7 @@ const auth = async (accion, cuerpo) => {
   if (!r.ok) throw new Error(j.error && j.error.message || "AUTH");
   return j;
 };
-const leerTodo = async nombre => {
+const leerTodo = async (nombre, cruda) => {
   const lista = []; let sig = "";
   do {
     const r = await fetch(`${DATOS}${nombre}?pageSize=300${sig && "&pageToken=" + encodeURIComponent(sig)}`, {headers: {Authorization: "Bearer " + token}});
@@ -160,7 +228,8 @@ const leerTodo = async nombre => {
       const d = {};
       for (const [k, v] of Object.entries({...x.fields, ...(x.fields.respuestas ? x.fields.respuestas.mapValue.fields : {})})) if (v.stringValue !== undefined) d[k] = v.stringValue.replace(/\s+/g, " ").trim();
       const pt = nombre === "postulaciones" ? puntos(d) : null;
-      lista.push({d, pt, id: x.name, nombre: d.nombre || "", apellido: d.apellido || "", email: d.email || "", institucion: d.institucion || "", puntos: pt ? pt[0] + pt[1] + pt[2] : -1, fecha: new Date(x.fields.fecha ? x.fields.fecha.timestampValue : x.createTime)});
+      if (cruda) { lista.push({id: x.name.split("/").pop(), f: x.fields}); continue; }
+      lista.push({d, pt, id: x.name.split("/").pop(), nombre: d.nombre || "", apellido: d.apellido || "", email: d.email || "", institucion: d.institucion || "", total: pt ? pt.reduce((a, b) => a + b, 0) : -1, fecha: new Date(x.fields.fecha ? x.fields.fecha.timestampValue : x.createTime)});
     }
     sig = j.nextPageToken || "";
   } while (sig);
@@ -168,8 +237,41 @@ const leerTodo = async nombre => {
 };
 // Une las postulaciones con los registros iniciales de quienes todavía no postulan.
 const leer = async () => {
-  const [post, reg] = await Promise.all([leerTodo("postulaciones"), leerTodo("registros")]), ya = new Set(post.map(r => r.email));
+  const [post, reg, dec, env, cor] = await Promise.all([leerTodo("postulaciones"), leerTodo("registros"), leerTodo("decisiones", true), leerTodo("envios", true), leerTodo("correos", true)]), ya = new Set(post.map(r => r.email));
+  const por = new Map(post.map(r => [r.id, r]));
+  post.forEach(r => { r.estado = ""; });
+  for (const d of dec) { const r = por.get(d.id); if (r) { r.estado = d.f.estado.stringValue; r.quien = d.f.correo.stringValue; r.cuando = new Date(d.f.fecha.timestampValue); } }
+  for (const e of env) { const r = por.get(e.id); if (r && e.f.felicitacion) { r.envio = e.f.felicitacion.stringValue; r.enviado = new Date(e.f.fecha.timestampValue); } }
+  correo = Object.fromEntries(cor.map(c => [c.id, c.f]));
   return [...post, ...reg.filter(r => !ya.has(r.email))];
+};
+
+const NOMBRE = {aprobado: "Aprobado", espera: "Lista de espera", no: "No seleccionado"};
+const LUZ = {verde: "Verde", amarillo: "Amarillo", rojo: "Rojo", gris: "Repetida"};
+const cedula = r => (r.d.identificacion || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const mejor = (a, b) => b.total - a.total || prom(b.d) - prom(a.d) || a.fecha - b.fecha;
+// Semáforo. Verde: llega al mínimo y entra en los cupos libres. Amarillo: llega al mínimo sin cupo. Rojo: no llega.
+// Repetida: ya hay una postulación anterior con la misma identificación.
+const calcular = () => {
+  const post = todos.filter(r => r.pt).sort((a, b) => a.fecha - b.fecha), vistas = new Set();
+  todos.forEach(r => r.luz = "");
+  post.forEach(r => { const c = cedula(r); r.luz = vistas.has(c) ? "gris" : r.total < MINIMO ? "rojo" : "amarillo"; vistas.add(c); });
+  let libres = CUPO - post.filter(r => r.estado === "aprobado").length;
+  post.filter(r => r.estado === "aprobado" && r.luz === "amarillo").forEach(r => r.luz = "verde");
+  post.filter(r => r.estado !== "aprobado" && r.estado !== "no" && r.luz === "amarillo").sort(mejor).forEach(r => { if (libres-- > 0) r.luz = "verde"; });
+};
+const texto = v => ({stringValue: v});
+const escribir = async lista => {
+  const base = DATOS.replace("https://firestore.googleapis.com/v1/", "").replace(/^.*?(projects\/)/, "$1");
+  const r = await fetch(DATOS.replace(/\/$/, "") + ":commit", {method: "POST", headers: {Authorization: "Bearer " + token, "Content-Type": "application/json"}, body: JSON.stringify({writes: lista.map(([ruta, fields]) => ({update: {name: base + ruta, fields}, updateTransforms: [{fieldPath: "fecha", setToServerValue: "REQUEST_TIME"}]}))})});
+  if (!r.ok) throw new Error("DATOS " + r.status);
+};
+const guardarDecision = async (lista, cambios) => {
+  for (let i = 0; i < lista.length; i += 50) {
+    const l = lista.slice(i, i + 50).map(r => [r, {estado: r.estado, ...cambios(r)}]);
+    await escribir(l.map(([r, c]) => ["decisiones/" + r.id, {estado: texto(c.estado), correo: texto(usuario)}]));
+    l.forEach(([r, c]) => Object.assign(r, c, {quien: usuario, cuando: new Date()}));
+  }
 };
 
 // Agrupa las instituciones sin distinguir mayúsculas, tildes ni signos. Muestra la forma más usada.
@@ -207,8 +309,9 @@ const pintarResumen = () => {
   todos.forEach(r => { const k = dia(r.fecha); por[k] = (por[k] || 0) + 1; });
   const base = new Date(hoy + "T12:00:00Z").getTime();
   const d = Array.from({length: 14}, (_, i) => new Date(base - (13 - i) * 864e5).toISOString().slice(0, 10));
-  const sem = d.slice(7).reduce((s, k) => s + (por[k] || 0), 0), pct = Math.round(todos.length / CUPO * 100);
-  $("cifras").innerHTML = `<div><b>${num(todos.length)}</b>${todos.length === 1 ? "registro" : "registros"} para ${CUPO} cupos (${pct}%)<div class="cupo" style="padding:0;border:0"><i style="width:${Math.min(pct, 100)}%"></i></div></div><div><b>${num(grupos.length)}</b>${grupos.length === 1 ? "institución" : "instituciones"}</div><div><b>${num(todos.filter(r => r.pt).length)}</b>postulaciones completas</div><div><b>${num(por[hoy] || 0)}</b>hoy</div><div><b>${num(sem)}</b>últimos 7 días</div>`;
+  const sem = d.slice(7).reduce((s, k) => s + (por[k] || 0), 0);
+  const post = todos.filter(r => r.pt), apr = post.filter(r => r.estado === "aprobado").length, cumplen = post.filter(r => r.luz === "verde" || r.luz === "amarillo").length;
+  $("cifras").innerHTML = `<div><b>${num(apr)}</b>${apr === 1 ? "aprobado" : "aprobados"} de ${CUPO} cupos<div class="cupo" style="padding:0;border:0"><i style="width:${Math.min(apr / CUPO * 100, 100)}%"></i></div></div><div><b>${num(post.length)}</b>${post.length === 1 ? "postulación" : "postulaciones"}</div><div><b>${num(cumplen)}</b>con ${MINIMO} puntos o más</div><div><b>${num(grupos.length)}</b>${grupos.length === 1 ? "institución" : "instituciones"}</div><div><b>${num(sem)}</b>registros en 7 días</div>`;
   const max = Math.max(1, ...d.map(k => por[k] || 0)), tope = d.find(k => por[k] === max);
   $("dias").innerHTML = d.map(k => { const n = por[k] || 0; return `<div class="dia" tabindex="0" role="img" data-t="${corta(k)}: ${num(n)} ${n === 1 ? "registro" : "registros"}" aria-label="${corta(k)}: ${n}">${n && (k === tope || k === hoy) ? num(n) : ""}<i style="height:${n / max * 85}%"></i></div>`; }).join("");
   $("eje").innerHTML = `<span>${corta(d[0])}</span><span>hoy</span>`;
@@ -223,31 +326,42 @@ const pintarResumen = () => {
   const rep = Object.values(gente).filter(x => x.length > 1);
   rep.slice(0, 8).forEach(x => avisos.push(`<b>Mismo nombre con ${x.length} correos</b><br>${esc(x[0].nombre)} ${esc(x[0].apellido)}: ${x.map(r => esc(r.email)).join(", ")}`));
   if (rep.length > 8) avisos.push(`Hay ${rep.length - 8} nombres repetidos más.`);
+  const dobles = todos.filter(r => r.luz === "gris");
+  if (dobles.length) avisos.unshift(`<b>Misma identificación en más de una postulación</b><br>${dobles.slice(0, 8).map(r => esc(r.nombre + " " + r.apellido)).join(", ")}${dobles.length > 8 ? ` y ${dobles.length - 8} más` : ""}. Cuenta la primera que llegó.`);
   $("rev").innerHTML = avisos.map(a => `<li>${a}</li>`).join("") || `<li>${todos.length ? "No encontramos nombres repetidos ni instituciones parecidas." : "Aquí aparecerán los posibles duplicados."}</li>`;
 };
 
-const COL = [["nombre", "Nombre"], ["apellido", "Apellido"], ["email", "Correo"], ["institucion", "Institución"], ["puntos", "Puntos (de 20)"], ["fecha", "Fecha"]];
-const celda = (r, k) => k === "fecha" ? fecha(r.fecha) : k === "puntos" ? (r.pt ? String(r.puntos) : "Sin postular") : r[k];
+const COL = [["nombre", "Nombre"], ["institucion", "Institución"], ["total", "Puntaje (100)"], ["luz", "Semáforo"], ["estado", "Decisión"], ["fecha", "Fecha"]];
+const celda = (r, k) => k === "fecha" ? fecha(r.fecha) : k === "nombre" ? `${r.nombre} ${r.apellido}` : k === "institucion" ? r.institucion : !r.pt ? (k === "estado" ? "Sin postular" : "") : k === "total" ? String(r.total) : k === "luz" ? LUZ[r.luz] : NOMBRE[r.estado] || "En stand by";
+const FILTRO = {r: r => !r.pt, gris: r => r.luz === "gris", verde: r => r.luz === "verde", amarillo: r => r.luz === "amarillo", rojo: r => r.luz === "rojo", pend: r => r.pt && !r.estado, aprobado: r => r.estado === "aprobado", espera: r => r.estado === "espera", no: r => r.estado === "no"};
 const pintarTabla = () => {
   const q = norm($("buscar").value), f = $("filtro").value, [c, s] = orden;
-  vista = todos.filter(r => (!f || r.grupo === f) && (!$("tipo").value || !!r.pt === ($("tipo").value === "p")) && (!q || norm(`${r.nombre} ${r.apellido} ${r.email} ${r.institucion}`).includes(q)))
-    .sort((a, b) => s * (c === "fecha" || c === "puntos" ? a[c] - b[c] : a[c].localeCompare(b[c], "es")));
+  vista = todos.filter(r => (!f || r.grupo === f) && (!$("tipo").value || FILTRO[$("tipo").value](r)) && (!q || norm(`${r.nombre} ${r.apellido} ${r.email} ${r.institucion}`).includes(q)))
+    .sort((a, b) => s * (c === "total" ? (a.pt && b.pt ? mejor(b, a) : a.total - b.total) : c === "fecha" ? a.fecha - b.fecha : celda(a, c).localeCompare(celda(b, c), "es")));
   const pags = Math.max(1, Math.ceil(vista.length / POR_PAGINA));
   pagina = Math.min(pagina, pags - 1);
   $("cab").innerHTML = COL.map(([k, t]) => `<th aria-sort="${k === c ? (s > 0 ? "ascending" : "descending") : "none"}"><button data-c="${k}">${t}${k === c ? (s > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
-  $("filas").innerHTML = vista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map(r => "<tr>" + COL.map(([k, t]) => `<td data-l="${t}">${k === "nombre" && r.pt ? `<button class="l" data-ver="${esc(r.id)}">${esc(r.nombre)}</button>` : esc(celda(r, k))}</td>`).join("") + "</tr>").join("");
+  $("filas").innerHTML = vista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map(r => "<tr>" + COL.map(([k, t]) => `<td data-l="${t}">${k === "nombre" && r.pt ? `<button class="l" data-ver="${esc(r.id)}">${esc(celda(r, k))}</button><br><small>${esc(r.email)}</small>` : k === "nombre" ? `${esc(celda(r, k))}<br><small>${esc(r.email)}</small>` : k === "luz" && r.pt ? `<span class="luz ${r.luz}">${LUZ[r.luz]}</span>` : esc(celda(r, k))}</td>`).join("") + "</tr>").join("");
   $("cuenta").textContent = !todos.length ? "Aún no hay registros." : !vista.length ? "Ningún estudiante coincide con la búsqueda." : `${est(vista.length)} en la lista. Las descargas incluyen ${vista.length === todos.length ? "a todos" : "solo a estos"}.`;
-  $("csv").disabled = $("pdf").disabled = !vista.length;
+  $("csv").disabled = $("pdf").disabled = $("correos").disabled = !vista.length;
   $("pag").hidden = pags < 2; $("n-pag").textContent = `Página ${pagina + 1} de ${pags}`;
   $("ant").disabled = !pagina; $("sig").disabled = pagina >= pags - 1;
 };
+const repintar = () => { calcular(); pintarResumen(); pintarInst(); pintarTabla(); };
+const verCorreo = () => $("m-ver").srcdoc = marco(cuerpoAprobacion({nombre: "Ana"}, $("m-texto").value), document.querySelector("header img").src);
+const pintarCorreo = () => {
+  const a = correo.aprobacion, e = correo.estado, visto = e && new Date(e.fecha.timestampValue), min = visto ? (Date.now() - visto) / 6e4 : Infinity;
+  if (!sucio) { $("m-asunto").value = a ? a.asunto.stringValue : ASUNTO; $("m-texto").value = a ? a.mensaje.stringValue : MENSAJE; verCorreo(); }
+  $("m-estado").textContent = !e ? "El envío de correos todavía no está instalado. Puedes aprobar y guardar el texto; los correos saldrán cuando se instale." : min > 30 ? `El envío de correos no responde desde el ${fecha(visto)}. Revisa el proyecto en script.google.com.` : `Envío de correos activo. Última revisión: ${fecha(visto)}. Hoy quedan ${num(+e.cupo.stringValue)} correos disponibles.`;
+  $("m-estado").style.color = !e || min > 30 ? "var(--error)" : "";
+};
 const cargar = async () => {
-  todos = await leer(); grupos = agrupar(todos);
+  todos = await leer(); calcular(); grupos = agrupar(todos);
   const f = $("filtro").value;
   $("filtro").innerHTML = `<option value="">Todas</option>` + [...grupos].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).map(g => `<option value="${esc(g.id)}">${esc(g.nombre)} (${g.n})</option>`).join("");
   if (grupos.some(g => g.id === f)) $("filtro").value = f;
   $("hora").textContent = "Datos leídos el " + fecha(new Date()) + ", hora de Ecuador";
-  pintarResumen(); pintarInst(); pintarTabla();
+  pintarResumen(); pintarInst(); pintarTabla(); pintarCorreo();
 };
 const fallo = e => /DATOS 401/.test(e.message) ? "Tu sesión terminó. Vuelve a entrar." : /DATOS 403/.test(e.message) ? "Tu cuenta no tiene permiso para ver los registros. Pide que la agreguen a las reglas de Firebase." : "No pudimos leer los registros. Revisa tu conexión e inténtalo de nuevo.";
 
@@ -289,12 +403,66 @@ $("ant").addEventListener("click", () => { pagina--; pintarTabla(); });
 $("sig").addEventListener("click", () => { pagina++; pintarTabla(); });
 ["mouseover", "focusin"].forEach(t => $("dias").addEventListener(t, e => { const d = e.target.closest("[data-t]"); if (d) $("lee").textContent = d.dataset.t; }));
 
-$("filas").addEventListener("click", e => {
-  const b = e.target.closest("[data-ver]"), r = b && todos.find(x => x.id === b.dataset.ver); if (!r) return;
-  $("f-t").textContent = r.nombre + " " + r.apellido;
-  $("f-p").textContent = `${r.puntos} de 20 puntos automáticos: promedio, ${r.pt[0]} de 10; horas semanales, ${r.pt[1]} de 5; certificaciones previas, ${r.pt[2]} de 5 (falta verificar los documentos).`;
+const pintarDecision = () => {
+  const r = ficha;
+  $("f-b").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.e === r.estado));
+  $("f-p").textContent = `${r.total} de 100 puntos. Semáforo: ${LUZ[r.luz].toLowerCase()}.`;
+  $("f-q").textContent = r.quien ? `${NOMBRE[r.estado] || "En stand by"}. Último cambio: ${r.quien}, ${fecha(r.cuando)}.` + (r.envio === "enviada" ? ` La felicitación salió el ${fecha(r.enviado)}.` : r.envio ? " No se pudo enviar la felicitación: conviene llamar a esta persona." : r.estado === "aprobado" ? " La felicitación aún no sale." : "") : "";
+};
+const abrir = r => {
+  ficha = r; $("f-t").textContent = r.nombre + " " + r.apellido; $("f-e").textContent = "";
+  $("f-r").innerHTML = "<h3>Puntaje por criterio</h3><dl class=\"pts\">" + CRITERIOS.map((c, n) => {
+    const l = PUNTAJE.map((x, i) => [x, r.pt[i]]).filter(([x]) => x[0] === n);
+    return `<div><dt>${c}<small>${l.map(([x, v]) => `${x[1]}: ${v} de ${x[2]}`).join(" · ")}</small></dt><dd><b>${l.reduce((s, [, v]) => s + v, 0)}</b> de ${l.reduce((s, [x]) => s + x[2], 0)}</dd></div>`;
+  }).join("") + "</dl>";
   $("f-c").innerHTML = SECCIONES.map((s, i) => { const l = PREGUNTAS.filter(q => q[2] === i && r.d[q[0]]); return l.length ? `<h3>${i + 1}. ${esc(s)}</h3><dl>${l.map(q => `<dt>${esc(q[1])}</dt><dd>${esc(r.d[q[0]])}</dd>`).join("")}</dl>` : ""; }).join("");
-  $("ficha").showModal(); $("ficha").scrollTop = 0;
+  pintarDecision(); $("ficha").showModal(); $("ficha").scrollTop = 0; $("f-t").focus();
+};
+const errF = e => { if (/DATOS 401/.test(e.message)) salir(fallo(e)); else $("f-e").textContent = /403/.test(e.message) ? "Firebase no aceptó el cambio. Revisa que las reglas nuevas estén publicadas." : "No se guardó. Revisa tu conexión e inténtalo de nuevo."; };
+$("filas").addEventListener("click", e => { const b = e.target.closest("[data-ver]"), r = b && todos.find(x => x.id === b.dataset.ver); if (r) abrir(r); });
+const decidir = async cambio => {
+  const r = ficha; $("f-e").textContent = "";
+  try { await guardarDecision([r], () => cambio); repintar(); if (ficha === r) pintarDecision(); } catch (e) { errF(e); }
+};
+$("f-b").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) decidir({estado: b.dataset.e}); });
+const plan = () => {
+  const l = todos.filter(r => r.pt && !r.estado);
+  return {aprobado: l.filter(r => r.luz === "verde"), espera: l.filter(r => r.luz === "amarillo"), no: l.filter(r => r.luz === "rojo"), gris: l.filter(r => r.luz === "gris").length};
+};
+$("aplicar").addEventListener("click", () => {
+  const p = plan(), n = p.aprobado.length + p.espera.length + p.no.length;
+  $("conf-t").textContent = (n ? `Se marcarán ${p.aprobado.length} como aprobados, ${p.espera.length} en lista de espera y ${p.no.length} como no seleccionados. ` : "No hay decisiones listas para aplicar. ") + (p.gris ? `${p.gris} con identificación repetida quedarán en stand by. ` : "") + (n ? "Hazlo cuando cierre la convocatoria, para comparar a todas las personas. A cada aprobado le llegará el correo de felicitación unos 10 minutos después. Hasta entonces puedes cambiar la decisión." : "");
+  $("conf-si").hidden = !n; $("conf-no").textContent = n ? "Cancelar" : "Cerrar"; $("conf").hidden = false; $("aviso-l").textContent = "";
+});
+$("conf-no").addEventListener("click", () => $("conf").hidden = true);
+$("conf-si").addEventListener("click", async () => {
+  const p = plan(), b = $("conf-si"); b.disabled = true;
+  try { for (const e of ["aprobado", "espera", "no"]) await guardarDecision(p[e], () => ({estado: e})); $("aviso-l").textContent = "Decisiones guardadas."; }
+  catch (e) { if (/DATOS 401/.test(e.message)) salir(fallo(e)); else $("aviso-l").textContent = "No se guardaron todas las decisiones. Vuelve a aplicar el semáforo para completar las que faltan."; }
+  $("conf").hidden = true; b.disabled = false; repintar();
+});
+const guardarTexto = async () => {
+  const asunto = $("m-asunto").value.replace(/\s+/g, " ").trim(), mensaje = $("m-texto").value.trim();
+  if (!asunto || !mensaje) throw new Error("VACIO");
+  const f = {asunto: texto(asunto), mensaje: texto(mensaje), correo: texto(usuario)};
+  await escribir([["correos/aprobacion", f]]); correo.aprobacion = f; sucio = false;
+};
+const conCorreo = async (b, hacer, listo) => {
+  b.disabled = true; $("m-aviso").className = "nota"; $("m-aviso").textContent = "Guardando";
+  try { await hacer(); $("m-aviso").textContent = listo; }
+  catch (e) {
+    if (/DATOS 401/.test(e.message)) salir(fallo(e));
+    else { $("m-aviso").className = "err"; $("m-aviso").textContent = e.message === "VACIO" ? "Escribe el asunto y el mensaje." : /403/.test(e.message) ? "Firebase no aceptó el cambio. Revisa que las reglas nuevas estén publicadas." : "No se guardó. Revisa tu conexión e inténtalo de nuevo."; }
+  }
+  b.disabled = false;
+};
+$("f-texto").addEventListener("input", () => { sucio = true; $("m-aviso").textContent = ""; verCorreo(); });
+$("f-texto").addEventListener("submit", ev => { ev.preventDefault(); conCorreo($("m-guardar"), guardarTexto, "Texto guardado. Se usará en las próximas aprobaciones."); });
+$("m-prueba").addEventListener("click", () => conCorreo($("m-prueba"), async () => { await guardarTexto(); await escribir([["correos/prueba", {correo: texto(usuario)}]]); }, correo.estado ? "Texto guardado. La prueba llegará en unos 5 minutos al correo del administrador." : "Texto guardado. La prueba saldrá cuando se instale el envío de correos."));
+$("m-original").addEventListener("click", () => { $("m-asunto").value = ASUNTO; $("m-texto").value = MENSAJE; sucio = true; verCorreo(); $("m-aviso").className = "nota"; $("m-aviso").textContent = "Este es el texto original. Pulsa Guardar texto para usarlo."; });
+$("correos").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(vista.map(r => r.email).join(", ")); $("aviso-l").textContent = `${vista.length === 1 ? "Se copió 1 correo" : `Se copiaron ${vista.length} correos`}. Pégalos en copia oculta (CCO) para que nadie vea los de los demás.`; }
+  catch (e) { $("aviso-l").textContent = "El navegador no permitió copiar. Usa la descarga CSV."; }
 });
 $("cerrar").addEventListener("click", () => $("ficha").close());
 
@@ -302,7 +470,7 @@ const archivo = ext => `registros-talenttech-${dia(new Date())}.${ext}`;
 $("csv").addEventListener("click", () => {
   // Un apóstrofo evita que Excel ejecute como fórmula un texto que empieza con = + - @
   const c = v => `"${(/^[=+\-@\t]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
-  const t = [["Fecha", "Estado", "Puntos automáticos (de 20)", ...PREGUNTAS.map(q => q[1])], ...vista.map(r => [fecha(r.fecha), r.pt ? "Postulación completa" : "Sin postular", r.pt ? String(r.puntos) : "", ...PREGUNTAS.map(q => r.d[q[0]] || "")])].map(f => f.map(c).join(";")).join("\r\n");
+  const t = [["Fecha", "Decisión", "Semáforo", "Felicitación", "Puntaje (de 100)", ...PUNTAJE.map(x => `${x[1]} de ${x[2]}`), ...PREGUNTAS.map(q => q[1])], ...vista.map(r => [...["fecha", "estado", "luz"].map(k => celda(r, k)), r.envio === "enviada" ? "Enviada" : r.envio ? "No se pudo enviar" : "", celda(r, "total"), ...PUNTAJE.map((_, i) => r.pt ? String(r.pt[i]) : ""),...PREGUNTAS.map(q => r.d[q[0]] || "")])].map(f => f.map(c).join(";")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t], {type: "text/csv;charset=utf-8"}));
   a.download = archivo("csv"); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
@@ -319,7 +487,7 @@ $("pdf").addEventListener("click", async () => {
     const est1 = {styles: {fontSize: 9, cellPadding: 2, overflow: "linebreak"}, headStyles: {fillColor: azul}, alternateRowStyles: {fillColor: [241, 245, 250]}, margin: {left: 14, right: 14, bottom: 16}};
     doc.autoTable({...est1, startY: 41, head: [["Institución", "Estudiantes", "Porcentaje"]], body: g.map(x => [x.nombre, num(x.n), Math.round(x.n / lista.length * 100) + "%"])});
     doc.addPage();
-    doc.autoTable({...est1, startY: 14, head: [["N.º", ...COL.map(x => x[1])]], body: lista.map((r, i) => [i + 1, ...COL.map(([k]) => celda(r, k))]), columnStyles: {0: {cellWidth: 12}, 5: {cellWidth: 24}, 6: {cellWidth: 32}}});
+    doc.autoTable({...est1, startY: 14, head: [["N.º", ...COL.map(x => x[1])]], body: lista.map((r, i) => [i + 1, ...COL.map(([k]) => celda(r, k))]), columnStyles: {0: {cellWidth: 12}, 6: {cellWidth: 32}}});
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) doc.setPage(i).setFontSize(9).setTextColor(90).text(`Contiene datos personales. Página ${i} de ${n}`, 14, 203);
     doc.save(archivo("pdf"));
